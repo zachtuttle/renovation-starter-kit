@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Renovation Planner</title>
+<style>
+:root{
+  --bg:#faf7f2; --panel:#fffdfa; --ink:#2b2621; --muted:#7c6f61; --line:#e6ddd0;
+  --accent:#8a6234; --accent-soft:#f0e6d8; --swatch:#b08b5e;
+  --open:#b4864a; --locked:#4d7c4f; --blocked:#a8564a; --rec:#3f6f96;
+  --final:#2f7d4f; --final-bg:#e8f3ec; --finalist:#9a6a1f; --finalist-bg:#f8eeda;
+  --research:#3f6f96; --research-bg:#e6eef6; --arch:#8a8178; --arch-bg:#efeae3;
+  --own:#3d7a70; --own-bg:#e4f0ee; --buying:#5b5aa8; --buying-bg:#e9e9f5;
+  --alternatives:#a8632f; --alternatives-bg:#f8eae0;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#17140f; --panel:#201c16; --ink:#ece5da; --muted:#a39685; --line:#332c23;
+  --accent:#d0a56d; --accent-soft:#2a231a; --swatch:#c69a68;
+  --open:#d0a56d; --locked:#7fb583; --blocked:#d98878; --rec:#79aed6;
+  --final:#7fb583; --final-bg:#1d2a20; --finalist:#d0a56d; --finalist-bg:#2a231a;
+  --research:#79aed6; --research-bg:#1b242c; --arch:#8a8178; --arch-bg:#26221d;
+  --own:#7cc3b7; --own-bg:#172825; --buying:#9a99e0; --buying-bg:#1f1f2e;
+  --alternatives:#dd9a63; --alternatives-bg:#2b1f16;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.6 ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{padding:22px 30px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{margin:0 0 4px;font-size:21px;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:13.5px}
+.swatch{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--swatch);margin-right:6px}
+#save{float:right;font-size:12.5px;color:var(--muted);padding-top:4px}
+#savebtns button{border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:12px;padding:3px 10px;border-radius:14px;cursor:pointer}
+#savebtns button:hover{border-color:var(--accent);color:var(--accent)}
+dialog.cp{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:16px;max-width:640px;width:90vw}
+dialog.cp textarea{width:100%;height:200px;font:12px ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;box-sizing:border-box}
+#save b{font-weight:650}
+nav{display:flex;flex-wrap:wrap;gap:2px;padding:0 24px;border-bottom:1px solid var(--line);
+  background:var(--panel);position:sticky;top:0;z-index:5}
+nav button{border:0;background:none;color:var(--muted);font:inherit;font-size:13.5px;
+  padding:11px 12px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+nav button:hover{color:var(--ink)}
+nav a.navlink{margin-left:auto;align-self:center;color:var(--accent);font-size:13.5px;font-weight:600;text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:14px}
+nav a.navlink:hover{border-color:var(--accent)}
+nav button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+nav .n{font-size:11px;opacity:.6;margin-left:4px}
+main{padding:22px 30px 80px;max-width:1240px}
+section[hidden]{display:none!important}
+h2{font-size:16px;margin:0 0 3px;letter-spacing:-.01em}
+.lede{color:var(--muted);font-size:13.5px;margin:0 0 16px;max-width:70ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:15px 16px;
+  margin-bottom:12px;position:relative;transition:opacity .15s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.name{font-weight:650;font-size:14.5px}
+.meta{color:var(--muted);font-size:12.5px;margin:2px 0 8px}
+.note{font-size:13.5px}
+a{color:var(--accent)}
+.tag{display:inline-block;font-size:11px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;
+  padding:2px 7px;border-radius:20px;background:var(--accent-soft);color:var(--accent);margin-top:9px}
+figure{margin:0}
+figure img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:var(--accent-soft);display:block}
+figure.dia img{object-fit:contain;background:#fdfbf7;border:1px solid var(--line);cursor:zoom-in}
+.pgrp{font-size:14px;color:var(--muted);font-weight:600;margin:22px 0 8px;border-bottom:1px solid var(--line);padding-bottom:3px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:5px}
+.pcard .pt{font-weight:600;font-size:13.5px;line-height:1.3}
+.pcard .pm{font-size:11.5px;color:var(--muted)}
+.pcard .pn{font-size:12px;color:var(--alternatives)}
+.pcard .pa{display:flex;gap:6px;align-items:center;margin-top:auto;padding-top:4px;flex-wrap:wrap}
+.pcard .pa a{font-size:12px;border:1px solid var(--line);border-radius:12px;padding:2px 9px;text-decoration:none;color:var(--ink)}
+.pcard .pa a:hover{border-color:var(--accent);color:var(--accent)}
+.pdoc{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;font-size:40px;border:1px solid var(--line);border-radius:6px;background:var(--accent-soft);text-decoration:none}
+.pst{font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:9px;text-transform:uppercase;letter-spacing:.03em}
+.pst-current{background:var(--final-bg);color:var(--final)}.pst-stale{background:var(--alternatives-bg);color:var(--alternatives)}.pst-archive{background:var(--arch-bg);color:var(--arch)}
+.ptools{display:flex;gap:14px;align-items:center;font-size:13px;margin-bottom:6px}
+.card.wide{grid-column:1/-1}
+dialog.lb{border:0;padding:0;background:transparent;max-width:96vw;max-height:96vh}
+dialog.lb::backdrop{background:rgba(20,16,12,.82)}
+dialog.lb img{max-width:96vw;max-height:92vh;border-radius:8px;background:#fdfbf7;display:block}
+dialog.lb .cl{position:absolute;top:10px;right:14px;border:0;background:rgba(0,0,0,.5);color:#fff;
+  font:inherit;font-size:13px;padding:5px 11px;border-radius:20px;cursor:pointer}
+/* ---- picker ---- */
+.pick{display:flex;flex-wrap:wrap;gap:4px;margin-top:11px;padding-top:11px;border-top:1px solid var(--line)}
+.pick button{flex:1 1 auto;min-width:64px;border:1px solid var(--line);background:transparent;color:var(--muted);
+  font:inherit;font-size:11px;font-weight:600;padding:4px 2px;border-radius:6px;cursor:pointer;
+  letter-spacing:.02em}
+.pick button:hover{border-color:var(--accent);color:var(--ink)}
+.pick button[aria-pressed=true]{color:#fff;border-color:transparent}
+.pick button[data-v=final][aria-pressed=true]{background:var(--final)}
+.pick button[data-v=finalist][aria-pressed=true]{background:var(--finalist)}
+.pick button[data-v=research][aria-pressed=true]{background:var(--research)}
+.pick button[data-v=archived][aria-pressed=true]{background:var(--arch)}
+.pick button[data-v=own][aria-pressed=true]{background:var(--own)}
+.pick button[data-v=buying][aria-pressed=true]{background:var(--buying)}
+.pick button[data-v=alternatives][aria-pressed=true]{background:var(--alternatives)}
+.card[data-pick=final]{border-color:var(--final);box-shadow:inset 3px 0 0 var(--final)}
+.card[data-pick=finalist]{border-color:var(--finalist);box-shadow:inset 3px 0 0 var(--finalist)}
+.card[data-pick=research]{border-color:var(--research);box-shadow:inset 3px 0 0 var(--research)}
+.card[data-pick=own]{border-color:var(--own);box-shadow:inset 3px 0 0 var(--own)}
+.card[data-pick=buying]{border-color:var(--buying);box-shadow:inset 3px 0 0 var(--buying)}
+.card[data-pick=alternatives]{border-color:var(--alternatives);box-shadow:inset 3px 0 0 var(--alternatives)}
+.card[data-pick=archived]{opacity:.42}
+/* ---- filter bar ---- */
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 16px}
+.bar button{border:1px solid var(--line);background:var(--panel);color:var(--muted);font:inherit;
+  font-size:12.5px;padding:5px 11px;border-radius:20px;cursor:pointer}
+.bar button:hover{color:var(--ink)}
+.bar button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.bar .sp{flex:1}
+.counts{display:flex;flex-wrap:wrap;gap:18px;margin:0 0 18px;font-size:13px;color:var(--muted)}
+.counts b{color:var(--ink);font-size:17px;font-weight:650;display:block;font-variant-numeric:tabular-nums}
+.ctx{display:grid;grid-template-columns:max-content 1fr;gap:7px 18px;font-size:13.5px}
+.ctx dt{color:var(--muted)} .ctx dd{margin:0}
+.dgroup{margin-bottom:20px}
+.dhead{display:flex;align-items:baseline;gap:9px;margin-bottom:3px}
+.dhead h3{margin:0;font-size:14.5px}
+.dhead .id{color:var(--accent);font-weight:700;font-size:12px}
+.dnote{color:var(--muted);font-size:12.5px;margin:0 0 9px}
+ul.q{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--panel)}
+ul.q li{display:grid;grid-template-columns:38px 1fr max-content;gap:10px;align-items:start;
+  padding:9px 14px;border-top:1px solid var(--line);font-size:13.5px}
+ul.q li:first-child{border-top:0}
+ul.q .n{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;padding-top:1px}
+.s{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding-top:3px;white-space:nowrap}
+.s.open{color:var(--open)} .s.locked{color:var(--locked)}
+.s.blocked{color:var(--blocked)} .s.rec{color:var(--rec)}
+/* Priority list of decisions still to make — each row jumps to the tab that answers it. */
+.plist{border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--panel);margin:0 0 26px}
+.prow{display:grid;grid-template-columns:26px 40px 1fr max-content max-content;gap:10px;align-items:start;
+  width:100%;text-align:left;padding:9px 14px;border:0;border-top:1px solid var(--line);
+  background:none;color:inherit;font:inherit;font-size:13.5px;cursor:pointer}
+.prow:first-child{border-top:0}
+.prow:hover{background:var(--accent-soft)}
+.prow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.prow .rank,.prow .n{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;padding-top:1px}
+.prow .q{padding-top:.5px}
+.prow .go{font-size:11.5px;color:var(--accent);white-space:nowrap;padding-top:2.5px;opacity:.65}
+.prow:hover .go,.prow:focus-visible .go{opacity:1}
+.sortbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.sortbar button{border:1px solid var(--line);background:var(--panel);color:var(--muted);font:inherit;
+  font-size:12px;padding:4px 12px;border-radius:20px;cursor:pointer}
+.sortbar button:hover{color:var(--ink);border-color:var(--accent)}
+.sortbar button[aria-pressed=true]{background:var(--accent);color:var(--panel);border-color:var(--accent)}
+.sortbar .cnt{color:var(--muted);font-size:12.5px;margin-left:auto}
+.dsub{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+  margin:0 0 10px;padding-top:8px;border-top:1px solid var(--line)}
+ul.q li.clk{cursor:pointer}
+ul.q li.clk:hover{background:var(--accent-soft)}
+@keyframes flashsec{0%,100%{background:transparent}22%{background:var(--accent-soft)}}
+.flash{animation:flashsec 1.2s ease;border-radius:6px}
+@media(max-width:760px){.prow{grid-template-columns:26px 40px 1fr max-content}.prow .go{display:none}}
+.empty{border:1px dashed var(--line);border-radius:9px;padding:26px;text-align:center;color:var(--muted);font-size:13.5px}
+table.cmp{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);
+  border-radius:9px;overflow:hidden;font-size:13.5px}
+table.cmp th,table.cmp td{padding:10px 13px;text-align:left;border-top:1px solid var(--line);vertical-align:top}
+table.cmp thead th{border-top:0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+table.cmp td.dim{font-weight:600;width:150px}
+table.cmp td.win{background:var(--final-bg)}
+.wrap{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.two ul{margin:6px 0 0;padding-left:18px;font-size:13.5px}
+.verdict{background:var(--accent-soft);border-radius:9px;padding:14px 16px;font-size:13.5px;margin-top:14px}
+.verdict strong{display:block;margin-bottom:4px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
+.selrow{display:grid;grid-template-columns:max-content 1fr max-content;gap:12px;align-items:baseline;
+  padding:9px 14px;border-top:1px solid var(--line);font-size:13.5px}
+.selrow:first-child{border-top:0}
+.pill{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:20px}
+.pill.final{background:var(--final-bg);color:var(--final)}
+.pill.finalist{background:var(--finalist-bg);color:var(--finalist)}
+.pill.research{background:var(--research-bg);color:var(--research)}
+.pill.archived{background:var(--arch-bg);color:var(--arch)}
+.pill.own{background:var(--own-bg);color:var(--own)}
+.pill.buying{background:var(--buying-bg);color:var(--buying)}
+.pill.alternatives{background:var(--alternatives-bg);color:var(--alternatives)}
+.sec{color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div id="save">saving…</div>
+  <div id="savebtns" style="float:right;margin-right:14px;display:flex;gap:6px"><button id="btnLink" hidden>Link save file</button><button id="btnCopy">Copy picks</button></div>
+  <h1 id="h1">Renovation Planner</h1>
+  <div class="sub" id="sub"></div>
+</header>
+<nav id="nav"></nav>
+<main>
+  <section id="p-overview">
+    <h2>Where things stand</h2>
+    <p class="lede">Mark any option <b>Final</b>, <b>Finalist</b>, <b>Research</b>, or <b>Archive</b>. Claude reads your picks from <code>data/selections.json</code> (or from "Copy picks" pasted into the chat), builds on what you kept, and stops researching what you archived.</p>
+    <div class="counts" id="counts"></div>
+    <div class="card"><dl class="ctx" id="ctx"></dl></div>
+  </section>
+
+  <section id="p-decisions" hidden>
+    <h2>Decisions to make</h2>
+    <p class="lede">Everything still open, in priority order — <b>click any row to jump to the tab where you make that call</b>. <b>open</b> means nothing is decided yet; <b>rec ready</b> means research produced a recommendation waiting on your yes.</p>
+    <div id="decisions"></div>
+  </section>
+
+  <div id="libsections"></div>
+
+  <section id="p-drawings" hidden><h2>Drawings</h2>
+    <p class="lede">Elevations, plans, sections, build sheets and design studies. Click a drawing to enlarge; "Print" opens the print-ready page.</p><div class="pview" data-cat="drawings"></div></section>
+  <section id="p-cutlists" hidden><h2>Cut lists</h2>
+    <p class="lede">Buy lists, cut lists and sheet layouts. "View" opens the formatted, printable version.</p><div class="pview" data-cat="cutlists"></div></section>
+  <section id="p-renders" hidden><h2>3D renders</h2>
+    <p class="lede">Renders or screenshots of any 3D model (optional).</p><div class="pview" data-cat="renders"></div></section>
+  <section id="p-photos" hidden><h2>Reference photos</h2>
+    <p class="lede">The reference images collected during research.</p><div class="pview" data-cat="photos"></div></section>
+
+  <section id="p-picks" hidden>
+    <h2>Your picks</h2>
+    <p class="lede">Everything you've marked, grouped by status. This is exactly what Claude will read next time.</p>
+    <div id="picks"></div>
+  </section>
+</main>
+
+<script src="data/library.js"></script>
+<script src="data/archive.js"></script>
+<script src="data/decisions.js"></script>
+<script src="data/selections.js"></script>
+<script src="data/prints.js"></script>
+<script>
+(function(){
+  var L=window.LIBRARY||{}, D=window.DECISIONS||[];
+  // Archived entries live in data/archive.js (window.LIBRARY_ARCHIVE), split out of
+  // library.js so scheduled runs stop loading data they are told not to process.
+  // Merge them back in, flagged, so the app still SHOWS them dimmed / under the
+  // Archived filter. L.archive is the pre-split fallback. Never delete, archive.
+  var ARCH=window.LIBRARY_ARCHIVE||L.archive;
+  if(ARCH){Object.keys(ARCH).forEach(function(sec){
+    if(Array.isArray(L[sec])) (ARCH[sec]||[]).forEach(function(e){ e._arch=true; L[sec].push(e); });
+  });}
+  var SERVED = location.protocol==='http:'||location.protocol==='https:';
+  var PICKSETS={
+    _default:[['final','Final'],['finalist','Finalist'],['research','Research'],['archived','Archive']],
+    hardware:[['own','Have it'],['buying','Buying'],['research','Research options'],
+              ['alternatives','Alternatives'],['archived','Archive']]
+  };
+  function statesFor(sec){ var d=(L.sections||[]).filter(function(x){return x.key===sec;})[0];
+    return (d&&d.picks==='buy')?PICKSETS.hardware:(PICKSETS[sec]||PICKSETS._default); }
+  function labelFor(v){
+    var out=v;
+    Object.keys(PICKSETS).forEach(function(k){
+      PICKSETS[k].forEach(function(s){ if(s[0]===v) out=s[1]; });
+    });
+    return out;
+  }
+  var picks={};
+
+  var esc=function(s){return String(s==null?'':s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
+
+  // ---------- persistence ----------
+  var saveEl=document.getElementById('save'), t=null, fileHandle=null;
+  function setSave(msg,bold){ saveEl.innerHTML = bold?('<b>'+esc(msg)+'</b>'):esc(msg); }
+  function payload(){ return JSON.stringify({picks:picks,_saved:new Date().toISOString().slice(0,19)},null,2); }
+  function writeHandle(){
+    fileHandle.createWritable().then(function(w){
+      return w.write(payload()).then(function(){return w.close();});
+    }).then(function(){ setSave('saved to selections.json '+new Date().toTimeString().slice(0,8), true);
+    }).catch(function(){ setSave('file write failed — click Link save file again'); fileHandle=null;
+      document.getElementById('btnLink').hidden=false; });
+  }
+  function persist(){
+    try{ localStorage.setItem('renoPicks', JSON.stringify(picks)); }catch(e){}
+    clearTimeout(t);
+    t=setTimeout(function(){
+      if(SERVED){
+        setSave('saving…');
+        fetch('/save',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({picks:picks})})
+          .then(function(r){return r.json();})
+          .then(function(j){ setSave('saved '+(j.saved||'').replace('T',' '), true); })
+          .catch(function(){ setSave('save failed — is the Start window still open?'); });
+      } else if(fileHandle){ writeHandle(); }
+      else { setSave('NOT saved to disk — click "Link save file" (Chrome/Edge) or "Copy picks"'); }
+    },400);
+  }
+  // copy dialog (also the fallback when clipboard is blocked)
+  var cp=document.createElement('dialog'); cp.className='cp';
+  cp.innerHTML='<div style="font-weight:650;margin-bottom:8px">Your picks as JSON</div>'+
+    '<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px">Paste this to Claude in the chat, '+
+    'or replace the contents of data/selections.json with it.</div>'+
+    '<textarea readonly></textarea>'+
+    '<div style="margin-top:10px;text-align:right"><button id="cpClose" style="font:inherit;font-size:12.5px;'+
+    'padding:4px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer">Close</button></div>';
+  document.body.appendChild(cp);
+  cp.querySelector('#cpClose').onclick=function(){cp.close();};
+  document.getElementById('btnCopy').onclick=function(){
+    var txt=payload();
+    cp.querySelector('textarea').value=txt;
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ setSave('picks copied to clipboard — paste to Claude', true); })
+        .catch(function(){ cp.showModal(); cp.querySelector('textarea').select(); });
+    } else { cp.showModal(); cp.querySelector('textarea').select(); }
+  };
+  var btnLink=document.getElementById('btnLink');
+  if(!SERVED && window.showSaveFilePicker){ btnLink.hidden=false; }
+  btnLink.onclick=function(){
+    window.showSaveFilePicker({suggestedName:'selections.json',
+      types:[{description:'JSON',accept:{'application/json':['.json']}}]})
+      .then(function(h){ fileHandle=h; btnLink.hidden=true; writeHandle(); })
+      .catch(function(){});
+  };
+  function loadPicks(){
+    var done=function(){ boot(); };
+    var disk = window.SAVED_PICKS || {};
+    Object.keys(disk).forEach(function(k){ picks[k]=disk[k]; });
+    try{ var ls=localStorage.getItem('renoPicks'); if(ls){ var lp=JSON.parse(ls)||{};
+      Object.keys(lp).forEach(function(k){ picks[k]=lp[k]; }); } }catch(e){}
+    if(SERVED){
+      fetch('data/selections.json',{cache:'no-store'}).then(function(r){return r.json();})
+        .then(function(j){ if(j&&j.picks&&Object.keys(j.picks).length) picks=j.picks;
+                           setSave(j&&j._saved?('saved '+String(j._saved).replace('T',' ')):'ready',!!(j&&j._saved)); done(); })
+        .catch(function(){ setSave('ready'); done(); });
+    } else { setSave(window.showSaveFilePicker?'click "Link save file" once — picks then write straight to disk':'picks stay in this browser — use "Copy picks" to hand them to Claude'); done(); }
+  }
+
+  // ---------- rendering ----------
+  // Library tabs come from LIBRARY.sections: [{key, label, lede}] — one tab per section.
+  var LS=(L.sections||[]).filter(function(x){return x&&x.key;});
+  var host=document.getElementById('libsections');
+  host.outerHTML=LS.map(function(x){
+    return '<section id="p-'+esc(x.key)+'" hidden><h2>'+esc(x.label||x.key)+'</h2>'+
+      (x.lede?'<p class="lede">'+esc(x.lede)+'</p>':'')+'<div id="lib-'+esc(x.key)+'"></div></section>';
+  }).join('');
+  var TABS=[['overview','Overview'],['decisions','Decisions']]
+    .concat(LS.map(function(x){return [x.key,x.label||x.key];}))
+    .concat([['drawings','Drawings'],['cutlists','Plans & lists'],['renders','3D / renders'],['photos','Photos'],['picks','Your picks']]);
+  var TABLABEL={}; TABS.forEach(function(t){TABLABEL[t[0]]=t[1];});
+  var SEC={}; LS.forEach(function(x){SEC[x.key]=x.key;});
+  // A decision group can name the tab where it gets decided: "## B. Materials (tab: materials)" in DECISIONS.md.
+  function dtab(item,group){ return (group.tab&&TABLABEL[group.tab])?group.tab:'overview'; }
+  // Sort weights: what's genuinely undecided outranks what's only awaiting a yes.
+  var SRANK={blocked:0,open:1,rec:2,locked:3};
+  var GORDER={}; (window.DECISIONS||[]).forEach(function(g,i){GORDER[g.id]=i;});
+  function qnum(n){ var m=String(n).match(/\d+/); return m?+m[0]:0; }
+  var filters={};
+
+  function key(sec,name){ return sec+'::'+name; }
+
+  function pickerHTML(sec,name){
+    var k=key(sec,name), cur=picks[k]||'';
+    return '<div class="pick" data-k="'+esc(k)+'">'+statesFor(sec).map(function(s){
+      return '<button data-v="'+s[0]+'" aria-pressed="'+(cur===s[0])+'">'+s[1]+'</button>';
+    }).join('')+'</div>';
+  }
+
+  function cardHTML(sec,r,withImg){
+    var k=key(sec,r.name), cur=picks[k]||(r._arch?'archived':'');
+    var img='';
+    if(withImg&&r.img){
+      img='<figure'+(r.diagram?' class="dia"':'')+'><img loading="lazy" src="'+esc(r.img)+'" alt="'+esc(r.name||'')+'"'+
+          (r.src?' data-remote="'+esc(r.src)+'"':'')+'></figure>';
+    }
+    return '<div class="card'+(r.diagram?' wide':'')+'" data-pick="'+esc(cur)+'" data-key="'+esc(k)+'">'+img+
+      '<div class="name"'+(img?' style="margin-top:10px"':'')+'>'+esc(r.name)+'</div>'+
+      (r.meta||r.city?'<div class="meta">'+esc(r.meta||(r.city+' · '+(r.type||'')))+'</div>':'')+
+      (r.note?'<div class="note">'+esc(r.note)+'</div>':'')+
+      (r.price?'<div class="note" style="margin-top:6px"><strong>'+esc(r.price)+'</strong></div>':'')+
+      [['pros','Upsides'],['cons','Downsides']].map(function(p){ return (r[p[0]]||[]).length
+        ?'<div class="note" style="margin-top:8px"><strong>'+p[1]+'</strong><ul style="margin:2px 0 0;padding-left:18px">'+
+          r[p[0]].map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>':''; }).join('')+
+      (r.links||[]).map(function(x){ return '<div style="margin-top:6px;font-size:13px"><a href="'+esc(x[1])+'" target="_blank" rel="noopener">'+esc(x[0])+' ↗</a></div>'; }).join('')+
+      (r.url?'<div style="margin-top:8px;font-size:13px"><a href="'+esc(r.url)+'" target="_blank" rel="noopener">source</a></div>':'')+
+      (r.tag||r.status?'<span class="tag">'+esc(r.tag||r.status)+'</span>':'')+
+      pickerHTML(sec,r.name)+'</div>';
+  }
+
+  function wireImages(el){
+    Array.prototype.forEach.call(el.querySelectorAll('img'),function(im){
+      im.addEventListener('error',function(){
+        var rem=im.getAttribute('data-remote');
+        if(rem&&!im.dataset.tried){ im.dataset.tried='1'; im.src=rem; return; }
+        var f=im.closest('figure'); if(f) f.hidden=true;
+      });
+    });
+  }
+
+  function barHTML(sec){
+    var cur=filters[sec]||'all';
+    var opts=[['all','All'],['undecided','Undecided']].concat(
+      statesFor(sec).map(function(s){return [s[0], s[1]];}));
+    return '<div class="bar" data-sec="'+esc(sec)+'">'+opts.map(function(o){
+      return '<button data-f="'+o[0]+'" aria-pressed="'+(cur===o[0])+'">'+esc(o[1])+'</button>';
+    }).join('')+'</div>';
+  }
+
+  function render(libKey, elId){
+    var rows=L[libKey]||[], el=document.getElementById(elId), sec=SEC[libKey];
+    if(!rows.length){ el.innerHTML='<div class="empty">Nothing here yet.</div>'; return; }
+    var withImg = rows.some(function(r){return r.img;});
+    el.innerHTML = barHTML(sec)+'<div class="grid">'+
+      rows.map(function(r){return cardHTML(sec,r,withImg);}).join('')+'</div>';
+    wireImages(el); applyFilter(el);
+  }
+
+  function applyFilter(scope){
+    var root=scope||document;
+    Array.prototype.forEach.call(root.querySelectorAll('.bar'),function(bar){
+      var sec=bar.getAttribute('data-sec'), f=filters[sec]||'all';
+      Array.prototype.forEach.call(bar.querySelectorAll('button'),function(b){
+        b.setAttribute('aria-pressed', b.getAttribute('data-f')===f);
+      });
+      var grid=bar.nextElementSibling; if(!grid) return;
+      Array.prototype.forEach.call(grid.querySelectorAll('.card[data-key]'),function(c){
+        var v=c.getAttribute('data-pick')||'';
+        c.style.display = (f==='all'?true : f==='undecided'? !v : v===f) ? '' : 'none';
+      });
+    });
+  }
+
+  // ---------- drawings / cut lists / renders / photos (data/prints.js) ----------
+  var PR=window.PRINTS||[], pOld={};
+  function purl(p){ return p.split('/').map(encodeURIComponent).join('/'); }
+  function renderPrints(box){
+    var cat=box.getAttribute('data-cat'), all=PR.filter(function(i){return i.cat===cat;});
+    var items=all.filter(function(i){return pOld[cat]||i.status==='current';});
+    var hidden=all.length-items.length;
+    var h='<div class="ptools"><a href="print.html#'+cat+'" target="_blank">🖨 Print room for this section ↗</a>'+
+      ((hidden||pOld[cat])?'<label><input type="checkbox" class="pold"'+(pOld[cat]?' checked':'')+'> show stale + archived ('+(all.filter(function(i){return i.status!=='current';}).length)+')</label>':'')+'</div>';
+    var groups=[],gm={};
+    items.forEach(function(i){ if(!gm[i.group]){gm[i.group]=[];groups.push(i.group);} gm[i.group].push(i); });
+    groups.forEach(function(g){
+      h+='<div class="pgrp">'+esc(g)+'</div><div class="pgrid">';
+      gm[g].forEach(function(i){
+        var pr='print.html?f='+encodeURIComponent(i.path);
+        var vis=i.kind==='image'
+          ? '<figure class="dia"><img loading="lazy" src="'+purl(i.path)+'" alt="'+esc(i.title)+'"></figure>'
+          : '<a class="pdoc" href="'+pr+'" target="_blank">'+({md:'📄',csv:'▦',html:'🗺'}[i.kind]||'📄')+'</a>';
+        h+='<div class="pcard">'+vis+'<div class="pt">'+esc(i.title)+'</div>'+
+          '<div class="pm">'+esc(i.date)+' · '+esc(i.path)+'</div>'+(i.note?'<div class="pn">'+esc(i.note)+'</div>':'')+
+          '<div class="pa"><span class="pst pst-'+i.status+'">'+esc(i.status)+'</span>'+
+          '<a href="'+pr+'" target="_blank">'+(i.kind==='image'?'Print':'View / print')+'</a>'+
+          (i.kind==='image'?'<a href="'+purl(i.path)+'" target="_blank">Full size</a>':'')+'</div></div>';
+      });
+      h+='</div>';
+    });
+    if(!items.length) h+='<p class="lede">Nothing here yet.</p>';
+    box.innerHTML=h;
+    var cb=box.querySelector('.pold'); if(cb) cb.onchange=function(){ pOld[cat]=cb.checked; renderPrints(box); };
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.pview'),renderPrints);
+
+  // decision text comes from DECISIONS.md: render **bold**, ~~struck~~, `code`
+  function qfmt(t){ return esc(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/~~([^~]+)~~/g,'<s>$1</s>').replace(/`([^`]+)`/g,'<code>$1</code>'); }
+  var lb=document.createElement('dialog'); lb.className='lb';
+  lb.innerHTML='<button class="cl">Close</button><img alt="">';
+  document.body.appendChild(lb);
+  lb.querySelector('.cl').onclick=function(){lb.close();};
+  lb.addEventListener('click',function(e){ if(e.target===lb) lb.close(); });
+
+  // click handling (delegated)
+  document.addEventListener('click',function(e){
+    var dg=e.target.closest('figure.dia img');
+    if(dg){ lb.querySelector('img').src=dg.getAttribute('src'); lb.showModal(); return; }
+    var fb=e.target.closest('.bar button');
+    if(fb){ var bar=fb.closest('.bar');
+            filters[bar.getAttribute('data-sec')]=fb.getAttribute('data-f');
+            applyFilter(bar.closest('section')); return; }
+    var pb=e.target.closest('.pick button');
+    if(!pb) return;
+    var wrap=pb.closest('.pick'), k=wrap.getAttribute('data-k'), v=pb.getAttribute('data-v');
+    if(picks[k]===v) delete picks[k]; else picks[k]=v;
+    var cur=picks[k]||'';
+    Array.prototype.forEach.call(wrap.querySelectorAll('button'),function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-v')===cur);
+    });
+    var card=pb.closest('.card'); if(card) card.setAttribute('data-pick',cur);
+    persist(); renderCounts(); renderPicks(); renderNavCounts();
+  });
+
+  function renderCounts(){
+    var c={open:0,locked:0,blocked:0,rec:0};
+    D.forEach(function(g){g.items.forEach(function(i){c[i.s]=(c[i.s]||0)+1;});});
+    var p={final:0,finalist:0,research:0,archived:0};
+    Object.keys(picks).forEach(function(k){ if(p[picks[k]]!==undefined) p[picks[k]]++; });
+    document.getElementById('counts').innerHTML=
+      '<div><b>'+(c.open+c.locked+c.blocked+c.rec)+'</b>questions</div>'+
+      '<div><b>'+c.locked+'</b>decided</div>'+
+      '<div><b>'+c.rec+'</b>rec ready</div>'+
+      '<div><b>'+c.open+'</b>open</div>'+
+      '<div><b>'+p.final+'</b>marked final</div>'+
+      '<div><b>'+p.finalist+'</b>finalists</div>'+
+      '<div><b>'+p.research+'</b>need research</div>'+
+      '<div><b>'+p.archived+'</b>archived</div>';
+  }
+
+  function renderNavCounts(){
+    Array.prototype.forEach.call(document.querySelectorAll('#nav button'),function(b){
+      var lk=b.getAttribute('data-lib'); if(!lk) return;
+      var sec=SEC[lk], n=0;
+      Object.keys(picks).forEach(function(k){
+        if(k.indexOf(sec+'::')===0 && picks[k] && picks[k]!=='archived') n++;
+      });
+      var s=b.querySelector('.n'); if(s) s.textContent = n?('· '+n):'';
+    });
+  }
+
+  function renderPicks(){
+    var el=document.getElementById('picks');
+    var order=['final','own','buying','finalist','research','alternatives','archived'];
+    var byState={}; order.forEach(function(o){byState[o]=[];});
+    Object.keys(picks).forEach(function(k){
+      var v=picks[k]; if(!byState[v]) return;
+      var p=k.split('::'); byState[v].push({sec:p[0],name:p.slice(1).join('::')});
+    });
+    var any=order.some(function(o){return byState[o].length;});
+    if(!any){ el.innerHTML='<div class="empty">Nothing marked yet. Use the buttons on any card.</div>'; return; }
+    el.innerHTML=order.map(function(o){
+      if(!byState[o].length) return '';
+      var label=labelFor(o);
+      return '<h3 style="font-size:14px;margin:18px 0 6px">'+label+' <span class="sec">('+byState[o].length+')</span></h3>'+
+        '<div class="card" style="padding:0">'+byState[o].map(function(r){
+          return '<div class="selrow"><span class="sec">'+esc(r.sec)+'</span>'+
+                 '<span>'+esc(r.name)+'</span>'+
+                 '<span class="pill '+o+'">'+esc(label)+'</span></div>';
+        }).join('')+'</div>';
+    }).join('');
+  }
+
+  function boot(){
+    document.getElementById('sub').innerHTML='<span class="swatch"></span>'+esc((L.meta&&L.meta.goal)||'')+
+      (L.meta&&L.meta.updated?' &nbsp;·&nbsp; updated '+esc(L.meta.updated):'');
+    if(L.meta&&L.meta.project){ document.getElementById('h1').textContent=L.meta.project; document.title=L.meta.project; }
+
+    var nav=document.getElementById('nav');
+    var LIBOF=SEC;
+    var NAVBTN={};
+    // Jump to the tab that answers a decision, and flash its heading so it's obvious
+    // where you landed.
+    window.selectTab=function(key){
+      var b=NAVBTN[key]; if(!b) return;
+      b.onclick();
+      window.scrollTo(0,0); // instant — smooth scrolling loses the race with the re-render
+      var h=document.querySelector('#p-'+key+' h2');
+      if(h){ h.classList.remove('flash'); void h.offsetWidth; h.classList.add('flash'); }
+    };
+    nav.innerHTML='';
+    TABS.forEach(function(tb,i){
+      var b=document.createElement('button');
+      b.innerHTML=esc(tb[1])+'<span class="n"></span>';
+      b.setAttribute('aria-selected',i===0);
+      if(LIBOF[tb[0]]) b.setAttribute('data-lib',LIBOF[tb[0]]);
+      b.onclick=function(){
+        TABS.forEach(function(x){document.getElementById('p-'+x[0]).hidden=(x[0]!==tb[0]);});
+        Array.prototype.forEach.call(nav.children,function(c){c.setAttribute('aria-selected',c===b);});
+        var s=document.getElementById('p-'+tb[0]); applyFilter(s);
+      };
+      NAVBTN[tb[0]]=b;
+      nav.appendChild(b);
+    });
+    var pl=document.createElement('a'); pl.href='print.html'; pl.className='navlink';
+    pl.textContent='🖨 Print room — drawings, plans, lists'; nav.appendChild(pl);
+
+    function ctxRow(c){ return '<dt>'+esc(c.k||c.name||'')+'</dt><dd>'+esc(c.v||c.note||'')+'</dd>'; }
+    document.getElementById('ctx').innerHTML=(L.context||[]).map(ctxRow).join('');
+    if((L.contextHistory||[]).length){
+      var hd=document.createElement('details'); hd.className='card'; hd.style.marginTop='12px';
+      hd.innerHTML='<summary style="cursor:pointer;color:var(--muted)">History — earlier notes ('+L.contextHistory.length+
+        '). Superseded wherever they disagree with the list above.</summary><dl class="ctx" style="margin-top:10px;opacity:.8">'+
+        L.contextHistory.map(ctxRow).join('')+'</dl>';
+      document.getElementById('ctx').parentNode.after(hd);
+    }
+
+    var dsort='blockers';
+    var dbox=document.getElementById('decisions');
+
+    function pending(){
+      var out=[];
+      D.forEach(function(g){ (g.items||[]).forEach(function(i){
+        if(i.s==='locked') return;
+        out.push({g:g,i:i,tab:dtab(i,g)});
+      });});
+      out.sort(function(a,b){
+        var sa=SRANK[a.i.s], sb=SRANK[b.i.s], ga=GORDER[a.g.id], gb=GORDER[b.g.id], d;
+        if(dsort==='blockers'){ if((d=sa-sb)) return d; if((d=ga-gb)) return d; }
+        else { if((d=ga-gb)) return d; if((d=sa-sb)) return d; }
+        return qnum(a.i.n)-qnum(b.i.n);
+      });
+      return out;
+    }
+
+    function drawDecisions(){
+      var p=pending(), nOpen=0;
+      p.forEach(function(x){ if(x.i.s==='open') nOpen++; });
+
+      var html='<div class="sortbar">'+
+        '<button data-sort="blockers" aria-pressed="'+(dsort==='blockers')+'">Blockers first</button>'+
+        '<button data-sort="build" aria-pressed="'+(dsort==='build')+'">Build order</button>'+
+        '<span class="cnt"><b>'+p.length+'</b> left to decide &nbsp;·&nbsp; '+nOpen+' open &nbsp;·&nbsp; '+
+        (p.length-nOpen)+' rec ready</span></div>';
+
+      html+= p.length ? '<div class="plist">'+p.map(function(x,idx){
+        return '<button class="prow" data-go="'+esc(x.tab)+'" title="Go to '+esc(TABLABEL[x.tab])+'">'+
+          '<span class="rank">'+(idx+1)+'</span>'+
+          '<span class="n">'+esc(x.i.n)+'</span>'+
+          '<span class="q">'+qfmt(x.i.q)+'</span>'+
+          '<span class="s '+esc(x.i.s)+'">'+(x.i.s==='rec'?'rec ready':esc(x.i.s))+'</span>'+
+          '<span class="go">'+esc(TABLABEL[x.tab]||x.tab)+' &rsaquo;</span></button>';
+      }).join('')+'</div>'
+        : '<div class="empty">Everything is decided. Nothing left to answer.</div>';
+
+      html+='<p class="dsub">All decisions by group</p>';
+      html+=D.map(function(g){
+        return '<div class="dgroup"><div class="dhead"><span class="id">'+esc(g.id)+'</span><h3>'+esc(g.title)+'</h3></div>'+
+          (g.note?'<p class="dnote">'+esc(g.note)+'</p>':'')+
+          '<ul class="q">'+g.items.map(function(i){
+            return '<li class="clk" data-go="'+esc(dtab(i,g))+'" title="Go to '+esc(TABLABEL[dtab(i,g)])+'">'+
+                   '<span class="n">'+esc(i.n)+'</span><span>'+qfmt(i.q)+'</span>'+
+                   '<span class="s '+esc(i.s)+'">'+(i.s==='rec'?'rec ready':esc(i.s))+'</span></li>';
+          }).join('')+'</ul></div>';}).join('');
+
+      dbox.innerHTML=html;
+    }
+
+    // One delegated handler covers the priority rows, the sort toggle, and the
+    // per-group rows — all of which are re-rendered on sort.
+    dbox.addEventListener('click',function(ev){
+      var s=ev.target.closest('.sortbar button');
+      if(s){ dsort=s.getAttribute('data-sort'); drawDecisions(); return; }
+      var row=ev.target.closest('[data-go]');
+      if(row) window.selectTab(row.getAttribute('data-go'));
+    });
+
+    drawDecisions();
+
+    LS.forEach(function(x){ render(x.key, 'lib-'+x.key); });
+    renderCounts(); renderPicks(); renderNavCounts();
+    if(location.hash.length>1) window.selectTab(location.hash.slice(1));   // index.html#materials opens that tab
+  }
+
+  loadPicks();
+})();
+</script>
+</body>
+</html>

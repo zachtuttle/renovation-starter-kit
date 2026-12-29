@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Renovation Planner Guide</title>
+<meta name="claude:search" content="A plain-English setup guide for planning a home renovation with Claude. It walks through setting up a Claude Project or the desktop app with a starter folder, turning on memory, the everyday way of working, and good habits for using AI. Styled like a job-site plan sheet in painter's-tape blue with safety-orange highlights.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a friendly, clear how-to for someone who isn't technical
+   IDEA a job-site plan sheet taped to the wall: numbered steps, tape-blue fields, orange marks what matters
+   PICTURE the planner itself, drawn: tabs, option cards with Final/Finalist buttons, and a chat bubble to Claude
+   COLOUR white ground, painter's-tape blue #1f6fb8 dominant, plywood tan #e9d3ad support, safety orange #ff6a13 accent
+   TYPE Archivo 800 for titles + Inter for text
+   LAYOUT laptop: title + steps left, planner drawing right in a blue field; phone: title, drawing, steps */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#14202c,#e8eef4);--mut:light-dark(#566473,#a3b1bf);--blue:light-dark(#1f6fb8,#4b9be3);--blue2:light-dark(#e8f1fa,#16293d);--tan:light-dark(#f4e6cc,#2b2418);--tan2:light-dark(#e9d3ad,#4a3d27);--org:#ff6a13;--line:light-dark(#d7e0e8,#2a3a4a);--card:light-dark(#ffffff,#152230)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,34px);font-weight:800;margin-bottom:10px;text-wrap:balance}
+h3{font-size:19px;font-weight:700;margin-bottom:4px}
+p{margin:0 0 12px}
+a{color:var(--blue)}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+.hero{background:var(--blue);color:#fff}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero p.lede{font-size:18.5px;color:#e6f0fa;max-width:34em;margin-top:16px}
+.hero .facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.hero .facts span{background:rgba(255,255,255,.14);border-radius:6px;padding:6px 11px;font-size:14px}
+.fig{position:relative;aspect-ratio:600/430;width:100%}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-size:14.5px;font-weight:500;padding:8px 12px;border-radius:6px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--blue2);outline:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.opt{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--card)}
+.opt.rec{border:2px solid var(--blue)}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:5px;padding:2px 8px;margin-bottom:8px;background:var(--blue2);color:var(--blue)}
+.opt.rec .tag{background:var(--org);color:#fff}
+ul{padding-left:1.2em;margin:0 0 12px}li{margin-bottom:5px}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;padding:22px 0;border-top:1px solid var(--line);margin:0}
+.steps>li::before{content:counter(s);font:800 26px/1 Archivo,sans-serif;width:46px;height:46px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center}
+.where{display:inline;background:var(--tan);border-radius:5px;padding:1px 7px;font-weight:600;font-size:15px;white-space:nowrap}
+.copy{position:relative;background:var(--tan);border-left:4px solid var(--org);border-radius:6px;padding:14px 16px;margin:10px 0 6px;font-size:15.5px}
+.copy pre{margin:0;white-space:pre-wrap;font:inherit}
+.copy button{float:right;margin:0 0 8px 12px}
+button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 16px;border-radius:6px;border:1px solid var(--blue);background:var(--card);color:var(--blue);cursor:pointer}
+button:hover{background:var(--blue);color:#fff}
+button:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.note{font-size:14.5px;color:var(--mut)}
+.tan{background:var(--tan)}
+.loop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.loop div{background:var(--card);border-radius:10px;padding:18px;border-top:5px solid var(--blue)}
+.loop div:last-child{border-top-color:var(--org)}
+.loop b{display:block;font:700 18px Archivo,sans-serif;margin-bottom:4px}
+.prompts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.prompts button{text-align:left;min-height:52px;padding:10px 14px;font-weight:500;color:var(--ink);border-color:var(--line);line-height:1.4}
+.prompts button:hover{border-color:var(--blue);background:var(--blue2);color:var(--ink)}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 28px;margin-top:18px}
+.rules h3{display:flex;gap:10px;align-items:baseline}
+.rules h3 i{font-style:normal;color:var(--org);font-size:22px;line-height:1}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Archivo,sans-serif;font-size:15px}
+td:first-child{font-weight:600;white-space:nowrap}
+details{border-top:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:600;font-size:17px}
+details p{margin-top:8px}
+.foot{background:var(--blue);color:#e6f0fa;font-size:14.5px}
+.foot a{color:#fff}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14.5px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:900px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}.loop{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.hero .in,.two,.prompts,.rules,.loop{grid-template-columns:minmax(0,1fr)}.steps>li{grid-template-columns:40px minmax(0,1fr);gap:12px}.steps>li::before{width:38px;height:38px;font-size:21px}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 6px}td:first-child{white-space:normal}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div class="in">
+    <div>
+      <h1>Plan your renovation with Claude</h1>
+      <p class="lede">You talk to Claude in plain English. It researches options, compares prices and keeps a running list of every decision. You make the calls.</p>
+      <div class="facts"><span>About 20 minutes to set up</span><span>No technical skills needed</span><span>Works on Mac or Windows</span></div>
+    </div>
+    <div class="fig" role="img" aria-label="Drawing of the planner: tabs across the top, option cards with Final and Finalist buttons, a decision list, and a chat message to Claude.">
+      <svg viewBox="0 0 600 430" xmlns="http://www.w3.org/2000/svg" font-family="Inter,system-ui,sans-serif">
+        <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3f6f9"/></linearGradient></defs>
+        <rect x="18" y="26" width="520" height="370" rx="12" fill="#0d4a85" opacity=".45" transform="translate(10 12)"/>
+        <rect x="18" y="26" width="520" height="370" rx="12" fill="url(#g)"/>
+        <rect x="18" y="26" width="520" height="34" rx="12" fill="#e9eef3"/><rect x="18" y="48" width="520" height="12" fill="#e9eef3"/>
+        <circle cx="38" cy="43" r="5" fill="#ff6a13"/><circle cx="54" cy="43" r="5" fill="#e9d3ad"/><circle cx="70" cy="43" r="5" fill="#b9c6d2"/>
+        <text x="40" y="88" font-family="Archivo,sans-serif" font-weight="800" font-size="19" fill="#14202c">Kitchen + hall bath</text>
+        <g font-size="12" fill="#566473"><text x="40" y="114">Overview</text><text x="104" y="114">Decisions</text><text x="172" y="114" fill="#1f6fb8" font-weight="600">Counters</text><text x="236" y="114">Tile</text><text x="274" y="114">Lighting</text><text x="336" y="114">Quotes</text><text x="390" y="114">Photos</text></g>
+        <rect x="170" y="120" width="56" height="2.5" fill="#1f6fb8"/>
+        <line x1="40" y1="124" x2="516" y2="124" stroke="#d7e0e8"/>
+        <g id="card">
+          <rect x="40" y="138" width="146" height="160" rx="8" fill="#fff" stroke="#d7e0e8"/>
+          <rect x="50" y="148" width="126" height="54" rx="4" fill="#e9d3ad"/>
+          <path d="M50 190 Q90 170 120 186 T176 178 V202 H50Z" fill="#d9bd8c"/>
+        </g>
+        <text x="50" y="220" font-size="12.5" font-weight="600" fill="#14202c">Quartz, warm white</text>
+        <text x="50" y="237" font-size="11" fill="#566473">$58-72 / sq ft installed</text>
+        <rect x="50" y="252" width="44" height="22" rx="11" fill="#ff6a13"/><text x="72" y="267" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="600">Final</text>
+        <rect x="99" y="252" width="62" height="22" rx="11" fill="none" stroke="#b9c6d2"/><text x="130" y="267" font-size="10.5" fill="#566473" text-anchor="middle">Finalist</text>
+        <use href="#card" x="160"/>
+        <rect x="210" y="148" width="126" height="54" rx="4" fill="#c9d3dc"/><path d="M210 182 L250 160 L280 176 L336 152 V202 H210Z" fill="#aebbc7"/>
+        <text x="210" y="220" font-size="12.5" font-weight="600" fill="#14202c">Soapstone</text>
+        <text x="210" y="237" font-size="11" fill="#566473">$80-100 / sq ft</text>
+        <rect x="210" y="252" width="62" height="22" rx="11" fill="#1f6fb8"/><text x="241" y="267" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="600">Finalist</text>
+        <rect x="277" y="252" width="52" height="22" rx="11" fill="none" stroke="#b9c6d2"/><text x="303" y="267" font-size="10.5" fill="#566473" text-anchor="middle">Archive</text>
+        <rect x="362" y="138" width="154" height="160" rx="8" fill="#f3f6f9" stroke="#d7e0e8"/>
+        <text x="374" y="160" font-family="Archivo,sans-serif" font-weight="700" font-size="13" fill="#14202c">Decisions</text>
+        <g font-size="11" fill="#14202c">
+          <text x="374" y="186">Layout</text><rect x="452" y="175" width="52" height="16" rx="4" fill="#2f7d4f"/><text x="478" y="187" fill="#fff" text-anchor="middle" font-size="9.5" font-weight="600">LOCKED</text>
+          <text x="374" y="212">Counters</text><rect x="452" y="201" width="52" height="16" rx="4" fill="#ff6a13"/><text x="478" y="213" fill="#fff" text-anchor="middle" font-size="9.5" font-weight="600">REC</text>
+          <text x="374" y="238">Tile</text><rect x="452" y="227" width="52" height="16" rx="4" fill="#e9eef3" stroke="#b9c6d2"/><text x="478" y="239" fill="#566473" text-anchor="middle" font-size="9.5" font-weight="600">OPEN</text>
+          <text x="374" y="264">Outlet move</text><rect x="452" y="253" width="52" height="16" rx="4" fill="#fde3d2"/><text x="478" y="265" fill="#b4440a" text-anchor="middle" font-size="9.5" font-weight="600">BLOCKED</text>
+        </g>
+        <rect x="40" y="316" width="476" height="56" rx="8" fill="#e8f1fa"/>
+        <text x="54" y="340" font-size="11" fill="#566473">Picks saved · Claude reads them next time</text>
+        <text x="54" y="358" font-size="11" fill="#566473">3 decisions waiting on you</text>
+        <path d="M322 352 h224 a14 14 0 0 1 14 14 v32 a14 14 0 0 1 -14 14 h-196 l-16 14 v-14 h-12 a14 14 0 0 1 -14 -14 v-32 a14 14 0 0 1 14 -14z" fill="#ff6a13"/>
+        <text x="336" y="376" font-size="12.5" fill="#fff" font-weight="600">"Compare these two counter</text>
+        <text x="336" y="394" font-size="12.5" fill="#fff" font-weight="600">quotes and tell me which."</text>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#choose">Pick your setup</a><a href="#setup">Set it up</a><a href="#memory">Memory</a><a href="#daily">Everyday use</a><a href="#habits">Good habits</a><a href="#words">The planner's words</a><a href="#help">If something's off</a>
+</nav>
+
+<section class="band" id="choose">
+  <div class="in">
+    <h2>First, pick how you'll use it</h2>
+    <p><b><a href="renovation-starter-kit.zip" download>Download the kit</a></b> (a .zip file; double-click it to unzip). Inside is a folder called <b>renovation-starter-kit</b>. It holds a planner you open in your web browser, plus instructions that teach Claude how to run the project. There are two ways to use it.</p>
+    <div class="two">
+      <div class="opt rec">
+        <span class="tag">Recommended</span>
+        <h3>A. Claude desktop app + the folder</h3>
+        <p>Claude works directly in the folder: it fills in the planner, writes up research, keeps the decision list and makes shopping lists. You click buttons in the planner and Claude sees your choices next time.</p>
+        <ul><li>Needs the free Claude desktop app and a paid Claude plan</li><li>The full system, which works best for a big project</li></ul>
+      </div>
+      <div class="opt">
+        <span class="tag">Simplest</span>
+        <h3>B. A Claude Project on the website</h3>
+        <p>Everything happens on claude.ai in your browser. Claude follows the same way of working and keeps your decisions in the conversation, but it can't update the planner files.</p>
+        <ul><li>Nothing to install</li><li>Good for a single room, or to try it out first</li><li>You can switch to A later; nothing is lost</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band tan" id="setup">
+  <div class="in">
+    <h2>Set it up</h2>
+    <ol class="steps">
+      <li><div>
+        <h3>Get a Claude account</h3>
+        <p>Go to <b>claude.ai</b> and sign up. Projects, the desktop app's file access and longer research sessions need a paid plan (Pro is the usual starting point). Check claude.ai for current plans and prices.</p>
+      </div></li>
+      <li><div>
+        <h3>Put the folder somewhere backed up</h3>
+        <p>Unzip the kit and move the whole <b>renovation-starter-kit</b> folder into <b>iCloud Drive</b>, <b>OneDrive</b>, <b>Dropbox</b> or <b>Google Drive</b>. Rename it if you like, e.g. "Kitchen reno". That folder is now your whole project, and the cloud drive is your backup.</p>
+      </div></li>
+      <li><div>
+        <h3>Option A: open the folder in the desktop app</h3>
+        <p>Download the app from <b>claude.ai/download</b> and sign in. Start a session that works on files on your computer: it's called <span class="where">Cowork</span> or the <span class="where">Code</span> tab, depending on your app version. When it asks for a folder, choose your project folder and allow Claude to work in it.</p>
+        <p class="note">Menu names change as the app is updated. If you can't find it, ask Claude in a normal chat: "How do I let you work on a folder on my computer in the desktop app?"</p>
+      </div></li>
+      <li><div>
+        <h3>Option B: create a Claude Project instead</h3>
+        <p>On claude.ai, open <span class="where">Projects</span> → <span class="where">Create project</span>. Name it after your renovation. Then open the project's <span class="where">Instructions</span> and paste in the text below (it's also in the kit as <b>PROJECT-INSTRUCTIONS.txt</b>). Add your floor plans, photos and quotes to the project's files as you collect them, so every chat inside the project can see them.</p>
+        <div class="copy"><button data-copy="pi">Copy</button><pre id="pi">You are my renovation planning partner. I'm not technical, so explain things in plain English and define trade terms the first time you use them.
+
+How to work with me:
+- Interview me before recommending anything: ask one or two questions at a time, not a long form.
+- When I'm choosing, give me 2-4 real options with price, pros and cons in a table, then tell me which one you'd pick and why. Don't set a budget ceiling I didn't ask for; show me what the extra money buys.
+- Every price needs the store, the date you checked, and a link. Never make up a price, a model number or a dimension. If you can't verify something, say so and mark it VERIFY.
+- Product specs beat assumptions: clearances, rough-in sizes and install requirements come from the manufacturer's sheet.
+- Flag anything that needs a permit, a licensed electrician/plumber/gas fitter, structural work, or lead/asbestos testing. Say it plainly, once.
+- Keep a running DECISION LIST. Every question is OPEN, REC (you recommend, waiting on me), LOCKED (I said yes, with the date) or BLOCKED (waiting on a measurement, quote or someone's answer). Only I lock decisions.
+- Never silently drop an old decision. If something changes, mark the old one "superseded on &lt;date&gt; by &lt;new choice&gt; because &lt;reason&gt;".
+- When you need a measurement, tell me exactly where to put the tape and what to write down.
+- Answer short first; give detail if I ask.
+- At the end of each conversation, list what's waiting on me.
+
+When I say "update the project file", rewrite the full decision list, the plan summary and the shopping list as one document I can save to this Project's files.</pre></div>
+      </div></li>
+      <li><div>
+        <h3>Send your first message</h3>
+        <p>Copy this, fill in the blank, and send it. Claude will interview you a couple of questions at a time, then set the project up and tell you the first things to decide.</p>
+        <div class="copy"><button data-copy="first">Copy</button><pre id="first">Read CLAUDE.md first and follow it. I'm renovating my ______. Interview me and set this project up.</pre></div>
+        <p class="note">On Option B there's no CLAUDE.md. Just start with "I'm renovating my ______. Interview me and set this project up."</p>
+      </div></li>
+      <li><div>
+        <h3>Open your planner</h3>
+        <p>In the folder, double-click <b>index.html</b> to open the planner in your browser. To have your button clicks saved straight into the folder (so Claude sees them automatically), open it with <b>Start (Mac).command</b> or <b>Start (Windows).bat</b> instead and leave the small window open while you work. Either way, the <b>Copy picks</b> button copies your choices so you can paste them to Claude.</p>
+        <p class="note">On a Mac, the first time you open the Start file, macOS may block it: right-click it → Open → Open. On Windows, if it says Python isn't installed, just use index.html.</p>
+      </div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="memory">
+  <div class="in">
+    <h2>Turn on memory so Claude knows you</h2>
+    <div class="two">
+      <div>
+        <p>Memory lets Claude carry what it learns about <i>you</i> from one conversation to the next: that you hate fussy grout lines, that your partner decides on colours, that you'd rather pay more for things that last.</p>
+        <p><b>To turn it on:</b> on claude.ai, click your name or initials → <span class="where">Settings</span>, then find the <span class="where">Memory</span> options (under Capabilities in most versions). Turn on memory from chat history. Inside a Project, memory is kept separately for that project, so your renovation stays apart from everything else.</p>
+        <p><b>To use it:</b> just say "Remember that…" in any chat. Ask "What do you remember about me?" any time, and tell it to forget anything that's wrong.</p>
+      </div>
+      <div class="opt">
+        <h3>Memory vs. the project files</h3>
+        <div class="wrap"><table>
+          <tr><th>Put it in memory</th><th>Keep it in the project</th></tr>
+          <tr><td style="white-space:normal;font-weight:400">How you like answers (short, tables, plain words)</td><td>Measurements and room sizes</td></tr>
+          <tr><td style="white-space:normal;font-weight:400">Who decides what</td><td>Every decision and its status</td></tr>
+          <tr><td style="white-space:normal;font-weight:400">Budget attitude, favourite stores</td><td>Prices, quotes, links, drawings</td></tr>
+        </table></div>
+        <p class="note" style="margin-top:10px">Facts that matter for the build go in the files, because that's what you can see, print and back up. Memory is for the soft stuff.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band tan" id="daily">
+  <div class="in">
+    <h2>The everyday loop</h2>
+    <p>Every working session follows the same rhythm. Ten minutes is plenty; you don't need long sittings.</p>
+    <div class="loop">
+      <div><b>1. Look</b>Open the planner. Mark options Final, Finalist, Research or Archive.</div>
+      <div><b>2. Ask</b>Tell Claude what's next. One topic per conversation works best.</div>
+      <div><b>3. Claude works</b>It researches, adds option cards, and moves decisions to REC with its pick.</div>
+      <div><b>4. You decide</b>Say yes and it's LOCKED, or say why not and it digs further.</div>
+    </div>
+    <h3 style="margin-top:28px">Things to say (click to copy)</h3>
+    <div class="prompts" id="prompts"></div>
+  </div>
+</section>
+
+<section class="band" id="habits">
+  <div class="in">
+    <h2>Good habits for working with AI</h2>
+    <p>Claude is a sharp, tireless researcher that has never seen your house. These habits get the most out of it.</p>
+    <div class="rules">
+      <div><h3><i>1</i>Give it the whole picture</h3><p>"Find me tile" gets generic answers. "Shower floor, 36 by 48 inches, two kids, I hate scrubbing grout, under $15 a square foot" gets real ones. Photos help a lot: drag them right into the chat.</p></div>
+      <div><h3><i>2</i>Ask for a pick, not a list</h3><p>Ask for 2-4 options compared side by side and its recommendation. Then ask "what would make you change your mind?"</p></div>
+      <div><h3><i>3</i>Check what matters</h3><p>Claude can be wrong, sound sure, and be out of date. Before you spend money or cut anything, confirm prices on the store page, sizes on the product's spec sheet, and measurements with your own tape.</p></div>
+      <div><h3><i>4</i>Ask how sure it is</h3><p>"How confident are you, and where did that come from?" is always a fair question. Good answers come with links and dates.</p></div>
+      <div><h3><i>5</i>Push back</h3><p>If something sounds off, say so. "That seems expensive" or "my contractor said the opposite" makes it re-check instead of agreeing politely.</p></div>
+      <div><h3><i>6</i>Ask for plainer words</h3><p>"Explain that like I've never held a drill" is a perfectly good request. So is "just tell me what to buy".</p></div>
+      <div><h3><i>7</i>One topic per chat</h3><p>Start a fresh conversation for each new topic. Very long chats get slower and sloppier; the project files carry everything forward.</p></div>
+      <div><h3><i>8</i>Pros for the risky parts</h3><p>Electrical, gas, structural walls, permits and old-house hazards (lead, asbestos) need licensed people. Claude can help you write the scope and compare quotes, not replace the inspector.</p></div>
+      <div><h3><i>9</i>Keep private stuff private</h3><p>Don't paste bank details, ID numbers or passwords. Quotes, floor plans and photos of your rooms are fine.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band tan" id="words">
+  <div class="in">
+    <h2>The planner's words</h2>
+    <div class="two">
+      <div class="wrap"><table>
+        <tr><th>Button on an option</th><th>Means</th></tr>
+        <tr><td>Final</td><td>This is the one.</td></tr>
+        <tr><td>Finalist</td><td>On the shortlist; keep comparing.</td></tr>
+        <tr><td>Research</td><td>Interesting; Claude should dig deeper.</td></tr>
+        <tr><td>Archive</td><td>Ruled out. Claude stops researching it, but keeps the note of why.</td></tr>
+        <tr><td>Have it / Buying</td><td>For things you own already or are ordering.</td></tr>
+      </table></div>
+      <div class="wrap"><table>
+        <tr><th>Decision status</th><th>Means</th></tr>
+        <tr><td>OPEN</td><td>Nobody has decided yet.</td></tr>
+        <tr><td>REC</td><td>Claude has a recommendation waiting for your yes.</td></tr>
+        <tr><td>LOCKED</td><td>You decided. Only you can lock something.</td></tr>
+        <tr><td>BLOCKED</td><td>Waiting on a measurement, a quote or someone's answer.</td></tr>
+      </table></div>
+    </div>
+    <p class="note" style="margin-top:14px">Nothing is ever deleted. When a choice changes, the old one is marked "superseded" with the date and the reason, so you can always see why.</p>
+  </div>
+</section>
+
+<section class="band" id="help">
+  <div class="in">
+    <h2>If something's off</h2>
+    <details><summary>The planner opens but my clicks don't save to the folder</summary><p>That's normal when you double-click index.html: your picks stay in that browser. Either open it with the Start file, or click <b>Copy picks</b> and paste the result to Claude, saying "save these picks".</p></details>
+    <details><summary>Claude doesn't seem to follow the system</summary><p>Say: "Read CLAUDE.md again and follow it." On the website, check the Project's instructions are filled in and that you're chatting inside the Project.</p></details>
+    <details><summary>Claude forgot something we decided</summary><p>Each new chat starts fresh except for memory and the project files. Ask Claude to write the decision into the decision list, then it sticks. On Option B, say "update the project file" and save the result into the Project's files.</p></details>
+    <details><summary>A price or product Claude found is wrong</summary><p>Tell it what you found and where. Prices move and pages go stale; Claude should give a date and link for every price so you can check.</p></details>
+    <details><summary>I'm out of messages for now</summary><p>Plans have usage limits that reset after a few hours. Shorter, focused chats and starting fresh for each topic stretch them further.</p></details>
+    <details><summary>Can my partner or contractor see the planner?</summary><p>Send them the folder (or share the cloud-drive folder) and they can open index.html. Printable sheets for drawings and lists are in the planner's Print room.</p></details>
+  </div>
+</section>
+
+<footer class="band foot">
+  <div class="in">
+    <p style="margin:0">Built from a working system used to plan and build a full set of custom cabinets: the same decision list, option library and research habits, with the project details taken out. Questions about the kit? Ask whoever sent it to you, or ask Claude itself.</p>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+  const P = [
+    "What should I measure first, and exactly how?",
+    "Research countertop options for my kitchen and recommend one.",
+    "Here are two contractor quotes (attached). Compare them line by line.",
+    "What decisions are waiting on me right now?",
+    "Make me a shopping list for everything we've locked, with links.",
+    "Does any of this need a permit where I live?",
+    "Explain the difference between these two options in plain English.",
+    "I changed my mind about the tile. Update the decision and keep the old one as superseded.",
+    "Draw a simple floor plan from these measurements.",
+    "What's the right order to do this work in?"
+  ];
+  const toast = document.getElementById('toast');
+  let tt = null;
+  const say = (m) => { toast.textContent = m; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 1600); };
+  const copy = (txt) => {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => say('Copied'), () => say('Select the text and copy it'));
+    } else { say('Select the text and copy it'); }
+  };
+  const box = document.getElementById('prompts');
+  box.innerHTML = P.map((p, i) => '<button type="button" data-p="' + i + '">' + p.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</button>').join('');
+  box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) copy(P[+b.dataset.p]); });
+  document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => copy(document.getElementById(b.dataset.copy).textContent)));
+}
+</script>
+</body>
+</html>
